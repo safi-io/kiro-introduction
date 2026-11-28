@@ -1,0 +1,132 @@
+{
+  "pbtResults": {
+    "1. Write bug condition exploration test": {
+      "status": "passed",
+      "failingExample": "First iteration (naturalWidth=~536, naturalHeight=~708 from LCG seed 99): ghosty.w = 536, ghosty.h = 708 instead of 48, 48. Canonical counterexample: ghosty.w = 200, ghosty.h = 200 instead of 48, 48. The Bootstrap logic `var imgW = (naturalWidth || width || 32)` propagates the natural image dimensions directly into ghosty.w / ghosty.h with no fixed-size override, confirming the bug.",
+      "lastRunTimestamp": 1795842078598
+    }
+  },
+  "executionHistory": {
+    "1. Write bug condition exploration test": [
+      {
+        "executionId": "ccca1ee2-f1e0-4670-9a14-90fab5e32ff1",
+        "chatSessionId": "sess_0d9154e8-1c3e-4605-81b9-17f7229eb982",
+        "timestamp": 1795841775402
+      },
+      {
+        "executionId": "ccca1ee2-f1e0-4670-9a14-90fab5e32ff1",
+        "chatSessionId": "sess_0d9154e8-1c3e-4605-81b9-17f7229eb982",
+        "timestamp": 1795841784794
+      },
+      {
+        "executionId": "ccca1ee2-f1e0-4670-9a14-90fab5e32ff1",
+        "chatSessionId": "sess_0d9154e8-1c3e-4605-81b9-17f7229eb982",
+        "timestamp": 1795842092390
+      }
+    ],
+    "2. Write preservation property tests (BEFORE implementing fix)": [
+      {
+        "executionId": "ccca1ee2-f1e0-4670-9a14-90fab5e32ff1",
+        "chatSessionId": "sess_0d9154e8-1c3e-4605-81b9-17f7229eb982",
+        "timestamp": 1795841775542
+      },
+      {
+        "executionId": "ccca1ee2-f1e0-4670-9a14-90fab5e32ff1",
+        "chatSessionId": "sess_0d9154e8-1c3e-4605-81b9-17f7229eb982",
+        "timestamp": 1795842097408
+      },
+      {
+        "executionId": "ccca1ee2-f1e0-4670-9a14-90fab5e32ff1",
+        "chatSessionId": "sess_0d9154e8-1c3e-4605-81b9-17f7229eb982",
+        "timestamp": 1795842252752
+      }
+    ],
+    "3.1 Add `GHOST_W` and `GHOST_H` constants to the constants block": [
+      {
+        "executionId": "ccca1ee2-f1e0-4670-9a14-90fab5e32ff1",
+        "chatSessionId": "sess_0d9154e8-1c3e-4605-81b9-17f7229eb982",
+        "timestamp": 1795841775622
+      },
+      {
+        "executionId": "ccca1ee2-f1e0-4670-9a14-90fab5e32ff1",
+        "chatSessionId": "sess_0d9154e8-1c3e-4605-81b9-17f7229eb982",
+        "timestamp": 1795842257311
+      },
+      {
+        "executionId": "ccca1ee2-f1e0-4670-9a14-90fab5e32ff1",
+        "chatSessionId": "sess_0d9154e8-1c3e-4605-81b9-17f7229eb982",
+        "timestamp": 1795842287388
+      }
+    ],
+    "3.2 Replace natural-dimension reads with fixed constants in the Bootstrap section": [
+      {
+        "executionId": "ccca1ee2-f1e0-4670-9a14-90fab5e32ff1",
+        "chatSessionId": "sess_0d9154e8-1c3e-4605-81b9-17f7229eb982",
+        "timestamp": 1795841775719
+      },
+      {
+        "executionId": "ccca1ee2-f1e0-4670-9a14-90fab5e32ff1",
+        "chatSessionId": "sess_0d9154e8-1c3e-4605-81b9-17f7229eb982",
+        "timestamp": 1795842304564
+      },
+      {
+        "executionId": "ccca1ee2-f1e0-4670-9a14-90fab5e32ff1",
+        "chatSessionId": "sess_0d9154e8-1c3e-4605-81b9-17f7229eb982",
+        "timestamp": 1795842340623
+      }
+    ],
+    "3.3 Verify bug condition exploration test now passes": [
+      {
+        "executionId": "ccca1ee2-f1e0-4670-9a14-90fab5e32ff1",
+        "chatSessionId": "sess_0d9154e8-1c3e-4605-81b9-17f7229eb982",
+        "timestamp": 1795841775811
+      },
+      {
+        "executionId": "ccca1ee2-f1e0-4670-9a14-90fab5e32ff1",
+        "chatSessionId": "sess_0d9154e8-1c3e-4605-81b9-17f7229eb982",
+        "timestamp": 1795842351838
+      },
+      {
+        "executionId": "ccca1ee2-f1e0-4670-9a14-90fab5e32ff1",
+        "chatSessionId": "sess_0d9154e8-1c3e-4605-81b9-17f7229eb982",
+        "timestamp": 1795842454538
+      }
+    ],
+    "3.4 Verify preservation tests still pass": [
+      {
+        "executionId": "ccca1ee2-f1e0-4670-9a14-90fab5e32ff1",
+        "chatSessionId": "sess_0d9154e8-1c3e-4605-81b9-17f7229eb982",
+        "timestamp": 1795841775854
+      },
+      {
+        "executionId": "ccca1ee2-f1e0-4670-9a14-90fab5e32ff1",
+        "chatSessionId": "sess_0d9154e8-1c3e-4605-81b9-17f7229eb982",
+        "timestamp": 1795842460882
+      },
+      {
+        "executionId": "ccca1ee2-f1e0-4670-9a14-90fab5e32ff1",
+        "chatSessionId": "sess_0d9154e8-1c3e-4605-81b9-17f7229eb982",
+        "timestamp": 1795842518363
+      }
+    ],
+    "4. Checkpoint — Ensure all tests pass": [
+      {
+        "executionId": "ccca1ee2-f1e0-4670-9a14-90fab5e32ff1",
+        "chatSessionId": "sess_0d9154e8-1c3e-4605-81b9-17f7229eb982",
+        "timestamp": 1795841775939
+      },
+      {
+        "executionId": "ccca1ee2-f1e0-4670-9a14-90fab5e32ff1",
+        "chatSessionId": "sess_0d9154e8-1c3e-4605-81b9-17f7229eb982",
+        "timestamp": 1795842533542
+      }
+    ],
+    "3. Fix ghost sprite size": [
+      {
+        "executionId": "ccca1ee2-f1e0-4670-9a14-90fab5e32ff1",
+        "chatSessionId": "sess_0d9154e8-1c3e-4605-81b9-17f7229eb982",
+        "timestamp": 1795842518613
+      }
+    ]
+  }
+}

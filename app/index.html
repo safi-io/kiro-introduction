@@ -17,19 +17,21 @@
   <script>
     (function () {
       // --- Constants ---
-      const GRAVITY             = 0.5;
-      const FLAP_VELOCITY       = -8;
-      const MAX_FALL_SPEED      = 10;
-      const PIPE_SPEED          = 4;
-      const PIPE_SPAWN_INTERVAL = 200;
-      const MAX_PIPES           = 3;
-      const GAP_HEIGHT          = 120;
+      const GRAVITY             = 0.2;
+      const FLAP_VELOCITY       = -5;
+      const MAX_FALL_SPEED      = 3;
+      const PIPE_SPEED          = 2;
+      const PIPE_SPAWN_INTERVAL = 400;
+      const MAX_PIPES           = 5;
+      const GAP_HEIGHT          = 200;
       const GAP_MARGIN_TOP      = 50;
       const GAP_MARGIN_BOTTOM   = 50;
       const PIPE_WIDTH          = 52;
       const CAP_OVERHANG        = 6;
       const CAP_HEIGHT          = 12;
       const SCORE_BAR_HEIGHT    = 40;
+      const GHOST_W             = 48;
+      const GHOST_H             = 48;
 
       const STATE = { IDLE: "IDLE", PLAYING: "PLAYING", DEAD: "DEAD" };
 
@@ -438,14 +440,11 @@
       loadAssets().then(function (loadedAssets) {
         assets = loadedAssets;
 
-        var imgW = (assets.ghostImage.naturalWidth  || assets.ghostImage.width  || 32);
-        var imgH = (assets.ghostImage.naturalHeight || assets.ghostImage.height || 32);
-
         ghosty = {
-          w:  imgW,
-          h:  imgH,
-          x:  canvas.width  * 0.25 - imgW / 2,
-          y:  canvas.height * 0.5  - imgH / 2,
+          w:  GHOST_W,
+          h:  GHOST_H,
+          x:  canvas.width  * 0.25 - GHOST_W / 2,
+          y:  canvas.height * 0.5  - GHOST_H / 2,
           vy: 0,
           get cx() { return this.x + this.w / 2; },
           get cy() { return this.y + this.h / 2; },
