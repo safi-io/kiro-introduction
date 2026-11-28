@@ -1,0 +1,305 @@
+{
+  "pbtResults": {
+    "4.3 Write property test for gravity integration with terminal velocity clamping (Property 1)": {
+      "status": "not_run",
+      "lastRunTimestamp": 1795839177481
+    },
+    "4.4 Write property test for flap velocity reset (Property 2)": {
+      "status": "not_run",
+      "lastRunTimestamp": 1795839188161
+    }
+  },
+  "executionHistory": {
+    "1. Scaffold `app/index.html` with canvas, IIFE shell, and constants": [
+      {
+        "executionId": "2abe00ff-1414-4bb7-a7da-d7c1b9987a4d",
+        "chatSessionId": "sess_27348e1a-7140-4e89-befd-916d96dbbf99",
+        "timestamp": 1795837940343
+      },
+      {
+        "executionId": "2abe00ff-1414-4bb7-a7da-d7c1b9987a4d",
+        "chatSessionId": "sess_27348e1a-7140-4e89-befd-916d96dbbf99",
+        "timestamp": 1795838002603
+      }
+    ],
+    "2.1 Write the `AssetLoader` module that returns a Promise resolving to `{ ghostImage, jumpSound, gameOverSound }`": [
+      {
+        "executionId": "2e774373-f630-4b6b-ad23-b01f61812a89",
+        "chatSessionId": "sess_02a8ea7d-e0d1-47bc-9e3a-1ee72d9bc40b",
+        "timestamp": 1795838089759
+      },
+      {
+        "executionId": "2e774373-f630-4b6b-ad23-b01f61812a89",
+        "chatSessionId": "sess_02a8ea7d-e0d1-47bc-9e3a-1ee72d9bc40b",
+        "timestamp": 1795838164557
+      }
+    ],
+    "2. Implement AssetLoader with fallbacks": [
+      {
+        "executionId": "2e774373-f630-4b6b-ad23-b01f61812a89",
+        "chatSessionId": "sess_02a8ea7d-e0d1-47bc-9e3a-1ee72d9bc40b",
+        "timestamp": 1795838164775
+      }
+    ],
+    "2.2 Write unit tests for AssetLoader fallback paths": [
+      {
+        "executionId": "42bd22b3-bf57-421e-a8ee-8a8def6fd413",
+        "chatSessionId": "sess_75d2041c-9dcb-4ff7-87c7-4d1181017466",
+        "timestamp": 1795838235913
+      },
+      {
+        "executionId": "42bd22b3-bf57-421e-a8ee-8a8def6fd413",
+        "chatSessionId": "sess_75d2041c-9dcb-4ff7-87c7-4d1181017466",
+        "timestamp": 1795838857064
+      }
+    ],
+    "3. Implement AudioManager": [
+      {
+        "executionId": "57ce0d89-1cc1-415b-acbc-b2113df0a170",
+        "chatSessionId": "sess_5435e9f0-60be-4bdc-80c2-42bcbf277d7c",
+        "timestamp": 1795838906880
+      },
+      {
+        "executionId": "57ce0d89-1cc1-415b-acbc-b2113df0a170",
+        "chatSessionId": "sess_5435e9f0-60be-4bdc-80c2-42bcbf277d7c",
+        "timestamp": 1795838981145
+      }
+    ],
+    "4. Implement PhysicsEngine and Ghosty data model": [
+      {
+        "executionId": "7f8841e1-8f39-409d-9e2c-4bce8545cbf9",
+        "chatSessionId": "sess_530fc498-7912-4895-8e56-17e8ba808594",
+        "timestamp": 1795839015171
+      },
+      {
+        "executionId": "7f8841e1-8f39-409d-9e2c-4bce8545cbf9",
+        "chatSessionId": "sess_530fc498-7912-4895-8e56-17e8ba808594",
+        "timestamp": 1795839204368
+      }
+    ],
+    "4.1 Define the `ghosty` object literal with fields `x`, `y`, `w`, `h`, `vy`, and `cx`/`cy` getters": [
+      {
+        "executionId": "53931d83-f47a-4186-af8c-2f7d54267719",
+        "chatSessionId": "sess_f6ca8eed-06a0-473e-a499-8b5e73f1eba2",
+        "timestamp": 1795839263301
+      },
+      {
+        "executionId": "53931d83-f47a-4186-af8c-2f7d54267719",
+        "chatSessionId": "sess_f6ca8eed-06a0-473e-a499-8b5e73f1eba2",
+        "timestamp": 1795839303861
+      }
+    ],
+    "4.2 Write `PhysicsEngine.update(ghosty)` applying one integration step: add `GRAVITY` to `vy`, clamp `vy` to `MAX_FALL_SPEED`, add `vy` to `y`": [
+      {
+        "executionId": "c06b21ac-fd06-4911-9362-f287ed9816d2",
+        "chatSessionId": "sess_e58fef95-6317-4bbc-a8f5-1e1fbb210316",
+        "timestamp": 1795839333124
+      },
+      {
+        "executionId": "c06b21ac-fd06-4911-9362-f287ed9816d2",
+        "chatSessionId": "sess_e58fef95-6317-4bbc-a8f5-1e1fbb210316",
+        "timestamp": 1795839350809
+      },
+      {
+        "executionId": "c06b21ac-fd06-4911-9362-f287ed9816d2",
+        "chatSessionId": "sess_e58fef95-6317-4bbc-a8f5-1e1fbb210316",
+        "timestamp": 1795839415458
+      }
+    ],
+    "5.1 Define the `PipePair` factory and write `PipeManager` with `pipes` array and `update(canvas)` method": [
+      {
+        "executionId": "c06b21ac-fd06-4911-9362-f287ed9816d2",
+        "chatSessionId": "sess_e58fef95-6317-4bbc-a8f5-1e1fbb210316",
+        "timestamp": 1795839333362
+      },
+      {
+        "executionId": "c06b21ac-fd06-4911-9362-f287ed9816d2",
+        "chatSessionId": "sess_e58fef95-6317-4bbc-a8f5-1e1fbb210316",
+        "timestamp": 1795839436310
+      },
+      {
+        "executionId": "c06b21ac-fd06-4911-9362-f287ed9816d2",
+        "chatSessionId": "sess_e58fef95-6317-4bbc-a8f5-1e1fbb210316",
+        "timestamp": 1795839508095
+      }
+    ],
+    "6.1 Write `CollisionDetector.check(ghosty, pipes, canvas)` returning `true` on a hit": [
+      {
+        "executionId": "c06b21ac-fd06-4911-9362-f287ed9816d2",
+        "chatSessionId": "sess_e58fef95-6317-4bbc-a8f5-1e1fbb210316",
+        "timestamp": 1795839333492
+      },
+      {
+        "executionId": "c06b21ac-fd06-4911-9362-f287ed9816d2",
+        "chatSessionId": "sess_e58fef95-6317-4bbc-a8f5-1e1fbb210316",
+        "timestamp": 1795839515123
+      },
+      {
+        "executionId": "c06b21ac-fd06-4911-9362-f287ed9816d2",
+        "chatSessionId": "sess_e58fef95-6317-4bbc-a8f5-1e1fbb210316",
+        "timestamp": 1795839614849
+      }
+    ],
+    "7.1 Write `ScoreManager` with `score`, `highScore`, `checkCrossings(ghosty, pipes)`, `updateHighScore()`, and `loadHighScore()` ": [
+      {
+        "executionId": "c06b21ac-fd06-4911-9362-f287ed9816d2",
+        "chatSessionId": "sess_e58fef95-6317-4bbc-a8f5-1e1fbb210316",
+        "timestamp": 1795839333594
+      },
+      {
+        "executionId": "c06b21ac-fd06-4911-9362-f287ed9816d2",
+        "chatSessionId": "sess_e58fef95-6317-4bbc-a8f5-1e1fbb210316",
+        "timestamp": 1795839621814
+      },
+      {
+        "executionId": "c06b21ac-fd06-4911-9362-f287ed9816d2",
+        "chatSessionId": "sess_e58fef95-6317-4bbc-a8f5-1e1fbb210316",
+        "timestamp": 1795839691802
+      }
+    ],
+    "8.1 Write `StateManager` with `state` property (initial `\"IDLE\"`) and `transition(newState)` method": [
+      {
+        "executionId": "c06b21ac-fd06-4911-9362-f287ed9816d2",
+        "chatSessionId": "sess_e58fef95-6317-4bbc-a8f5-1e1fbb210316",
+        "timestamp": 1795839333712
+      },
+      {
+        "executionId": "c06b21ac-fd06-4911-9362-f287ed9816d2",
+        "chatSessionId": "sess_e58fef95-6317-4bbc-a8f5-1e1fbb210316",
+        "timestamp": 1795839697974
+      },
+      {
+        "executionId": "c06b21ac-fd06-4911-9362-f287ed9816d2",
+        "chatSessionId": "sess_e58fef95-6317-4bbc-a8f5-1e1fbb210316",
+        "timestamp": 1795839776937
+      }
+    ],
+    "9. Checkpoint — wire update logic and verify core loop": [
+      {
+        "executionId": "c06b21ac-fd06-4911-9362-f287ed9816d2",
+        "chatSessionId": "sess_e58fef95-6317-4bbc-a8f5-1e1fbb210316",
+        "timestamp": 1795839333868
+      },
+      {
+        "executionId": "c06b21ac-fd06-4911-9362-f287ed9816d2",
+        "chatSessionId": "sess_e58fef95-6317-4bbc-a8f5-1e1fbb210316",
+        "timestamp": 1795839788727
+      },
+      {
+        "executionId": "c06b21ac-fd06-4911-9362-f287ed9816d2",
+        "chatSessionId": "sess_e58fef95-6317-4bbc-a8f5-1e1fbb210316",
+        "timestamp": 1795839992397
+      }
+    ],
+    "10.1 Write `Renderer.draw(state, ghosty, pipes, scoreManager, assets, canvas, timestamp)` drawing all layers in order": [
+      {
+        "executionId": "c06b21ac-fd06-4911-9362-f287ed9816d2",
+        "chatSessionId": "sess_e58fef95-6317-4bbc-a8f5-1e1fbb210316",
+        "timestamp": 1795839333995
+      },
+      {
+        "executionId": "c06b21ac-fd06-4911-9362-f287ed9816d2",
+        "chatSessionId": "sess_e58fef95-6317-4bbc-a8f5-1e1fbb210316",
+        "timestamp": 1795839998924
+      },
+      {
+        "executionId": "c06b21ac-fd06-4911-9362-f287ed9816d2",
+        "chatSessionId": "sess_e58fef95-6317-4bbc-a8f5-1e1fbb210316",
+        "timestamp": 1795840116386
+      }
+    ],
+    "11.1 Attach `keydown` (spacebar), `click`, and `touchstart` listeners on the canvas": [
+      {
+        "executionId": "c06b21ac-fd06-4911-9362-f287ed9816d2",
+        "chatSessionId": "sess_e58fef95-6317-4bbc-a8f5-1e1fbb210316",
+        "timestamp": 1795839334122
+      },
+      {
+        "executionId": "c06b21ac-fd06-4911-9362-f287ed9816d2",
+        "chatSessionId": "sess_e58fef95-6317-4bbc-a8f5-1e1fbb210316",
+        "timestamp": 1795840122737
+      },
+      {
+        "executionId": "c06b21ac-fd06-4911-9362-f287ed9816d2",
+        "chatSessionId": "sess_e58fef95-6317-4bbc-a8f5-1e1fbb210316",
+        "timestamp": 1795840209717
+      }
+    ],
+    "11.2 Write the `GameLoop` `loop(timestamp)` function and start it with `requestAnimationFrame`": [
+      {
+        "executionId": "c06b21ac-fd06-4911-9362-f287ed9816d2",
+        "chatSessionId": "sess_e58fef95-6317-4bbc-a8f5-1e1fbb210316",
+        "timestamp": 1795839334231
+      },
+      {
+        "executionId": "c06b21ac-fd06-4911-9362-f287ed9816d2",
+        "chatSessionId": "sess_e58fef95-6317-4bbc-a8f5-1e1fbb210316",
+        "timestamp": 1795840214589
+      },
+      {
+        "executionId": "c06b21ac-fd06-4911-9362-f287ed9816d2",
+        "chatSessionId": "sess_e58fef95-6317-4bbc-a8f5-1e1fbb210316",
+        "timestamp": 1795840292747
+      }
+    ],
+    "13. Final checkpoint — integration smoke tests and format validation": [
+      {
+        "executionId": "c06b21ac-fd06-4911-9362-f287ed9816d2",
+        "chatSessionId": "sess_e58fef95-6317-4bbc-a8f5-1e1fbb210316",
+        "timestamp": 1795839334374
+      },
+      {
+        "executionId": "c06b21ac-fd06-4911-9362-f287ed9816d2",
+        "chatSessionId": "sess_e58fef95-6317-4bbc-a8f5-1e1fbb210316",
+        "timestamp": 1795840299235
+      },
+      {
+        "executionId": "c06b21ac-fd06-4911-9362-f287ed9816d2",
+        "chatSessionId": "sess_e58fef95-6317-4bbc-a8f5-1e1fbb210316",
+        "timestamp": 1795840494077
+      }
+    ],
+    "5. Implement PipeManager and PipePair data model": [
+      {
+        "executionId": "c06b21ac-fd06-4911-9362-f287ed9816d2",
+        "chatSessionId": "sess_e58fef95-6317-4bbc-a8f5-1e1fbb210316",
+        "timestamp": 1795839508508
+      }
+    ],
+    "6. Implement CollisionDetector": [
+      {
+        "executionId": "c06b21ac-fd06-4911-9362-f287ed9816d2",
+        "chatSessionId": "sess_e58fef95-6317-4bbc-a8f5-1e1fbb210316",
+        "timestamp": 1795839615337
+      }
+    ],
+    "7. Implement ScoreManager": [
+      {
+        "executionId": "c06b21ac-fd06-4911-9362-f287ed9816d2",
+        "chatSessionId": "sess_e58fef95-6317-4bbc-a8f5-1e1fbb210316",
+        "timestamp": 1795839692055
+      }
+    ],
+    "8. Implement StateManager": [
+      {
+        "executionId": "c06b21ac-fd06-4911-9362-f287ed9816d2",
+        "chatSessionId": "sess_e58fef95-6317-4bbc-a8f5-1e1fbb210316",
+        "timestamp": 1795839778462
+      }
+    ],
+    "10. Implement Renderer": [
+      {
+        "executionId": "c06b21ac-fd06-4911-9362-f287ed9816d2",
+        "chatSessionId": "sess_e58fef95-6317-4bbc-a8f5-1e1fbb210316",
+        "timestamp": 1795840116541
+      }
+    ],
+    "11. Implement input handling and wire GameLoop": [
+      {
+        "executionId": "c06b21ac-fd06-4911-9362-f287ed9816d2",
+        "chatSessionId": "sess_e58fef95-6317-4bbc-a8f5-1e1fbb210316",
+        "timestamp": 1795840293024
+      }
+    ]
+  }
+}

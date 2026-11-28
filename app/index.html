@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flappy Kiro</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <script>
+    (function () {
+      // --- Constants ---
+      const GRAVITY             = 0.5;
+      const FLAP_VELOCITY       = -8;
+      const MAX_FALL_SPEED      = 10;
+      const PIPE_SPEED          = 4;
+      const PIPE_SPAWN_INTERVAL = 200;
+      const MAX_PIPES           = 3;
+      const GAP_HEIGHT          = 120;
+      const GAP_MARGIN_TOP      = 50;
+      const GAP_MARGIN_BOTTOM   = 50;
+      const PIPE_WIDTH          = 52;
+      const CAP_OVERHANG        = 6;
+      const CAP_HEIGHT          = 12;
+      const SCORE_BAR_HEIGHT    = 40;
+
+      const STATE = { IDLE: "IDLE", PLAYING: "PLAYING", DEAD: "DEAD" };
+
+      // --- Canvas Setup ---
+      const canvas = document.getElementById("game");
+
+      function resizeCanvas() {
+        canvas.width  = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+
+      resizeCanvas();
+      window.addEventListener("resize", resizeCanvas);
+
+      // --- AssetLoader ---
+
+      function loadAssets() {
+        const basePath = "assets/";
+
+        const imagePromise = new Promise(function (resolve) {
+          const img = new Image();
+          img.onload = function () { resolve(img); };
+          img.onerror = function () {
+            // Fallback: 32×32 white filled circle on a canvas
+            let fallback;
+            try {
+              fallback = new OffscreenCanvas(32, 32);
+            } catch (e) {
+              fallback = document.createElement("canvas");
+              fallback.width  = 32;
+              fallback.height = 32;
+            }
+            const ctx = fallback.getContext("2d");
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath();
+            ctx.arc(16, 16, 16, 0, Math.PI * 2);
+            ctx.fill();
+            resolve(fallback);
+          };
+          img.src = basePath + "ghosty.png";
+        });
+
+        function loadAudio(filename) {
+          return new Promise(function (resolve) {
+            const audio = new Audio();
+            audio.oncanplaythrough = function () { resolve(audio); };
+            audio.onerror = function () { resolve(null); };
+            audio.src = basePath + filename;
+            // Trigger load; some browsers need this hint
+            audio.load();
+            // Guard: if the browser never fires canplaythrough (e.g. autoplay policy),
+            // resolve after a short timeout so the game is never held up
+            setTimeout(function () { resolve(audio); }, 3000);
+          });
+        }
+
+        return Promise.all([imagePromise, loadAudio("jump.wav"), loadAudio("game_over.wav")])
+          .then(function (results) {
+            return {
+              ghostImage:    results[0],
+              jumpSound:     results[1],
+              gameOverSound: results[2],
+            };
+          });
+      }
+
+      // --- AudioManager ---
+
+      const AudioManager = {
+        play: function (sound) {
+          if (sound === null || sound === undefined) { return; }
+          sound.currentTime = 0;
+          sound.play().catch(function () {});
+        },
+      };
+
+      // --- PhysicsEngine ---
+
+      const PhysicsEngine = {
+        update: function (ghosty) {
+          ghosty.vy += GRAVITY;
+          if (ghosty.vy > MAX_FALL_SPEED) { ghosty.vy = MAX_FALL_SPEED; }
+          ghosty.y += ghosty.vy;
+        },
+        flap: function (ghosty) {
+          ghosty.vy = FLAP_VELOCITY;
+        },
+      };
+
+      // --- PipeManager ---
+
+      function createPipePair(canvasWidth, canvasHeight) {
+        var safeMin = GAP_MARGIN_TOP;
+        var safeMax = canvasHeight - SCORE_BAR_HEIGHT - GAP_MARGIN_BOTTOM - GAP_HEIGHT;
+        var gapTop  = safeMin + Math.random() * (safeMax - safeMin);
+
+        return {
+          x:         canvasWidth,
+          gapTop:    gapTop,
+          gapBottom: gapTop + GAP_HEIGHT,
+          scored:    false,
+          get right() { return this.x + PIPE_WIDTH; },
+        };
+      }
+
+      var PipeManager = {
+        pipes: [],
+
+        update: function (canvas) {
+          // 1. Scroll all pipes left
+          for (var i = 0; i < this.pipes.length; i++) {
+            this.pipes[i].x -= PIPE_SPEED;
+          }
+
+          // 2. Remove pipes that have scrolled fully off the left edge
+          this.pipes = this.pipes.filter(function (p) {
+            return p.right > 0;
+          });
+
+          // 3. Spawn a new pipe if conditions are met
+          if (this.pipes.length >= MAX_PIPES) { return; }
+
+          var shouldSpawn;
+          if (this.pipes.length === 0) {
+            // No pipes yet — spawn the first one immediately
+            shouldSpawn = true;
+          } else {
+            // Spawn when the last pipe's left edge is at least PIPE_SPAWN_INTERVAL
+            // pixels away from the right edge of the canvas
+            var lastPipe = this.pipes[this.pipes.length - 1];
+            shouldSpawn = (canvas.width - lastPipe.x) >= PIPE_SPAWN_INTERVAL;
+          }
+
+          if (shouldSpawn) {
+            this.pipes.push(createPipePair(canvas.width, canvas.height));
+          }
+        },
+
+        reset: function () {
+          this.pipes = [];
+        },
+      };
+
+      // --- CollisionDetector ---
+
+      var CollisionDetector = {
+        check: function (ghosty, pipes, canvas) {
+          // Ghosty hitbox with 2 px inset on each side
+          var gx1 = ghosty.x + 2;
+          var gy1 = ghosty.y + 2;
+          var gx2 = ghosty.x + ghosty.w - 2;
+          var gy2 = ghosty.y + ghosty.h - 2;
+
+          // Boundary: top of canvas
+          if (gy1 < 0) { return true; }
+
+          // Boundary: score bar floor
+          if (gy2 > canvas.height - SCORE_BAR_HEIGHT) { return true; }
+
+          // AABB overlap helper: returns true when two rects intersect
+          function overlaps(gx1, gy1, gx2, gy2, rectLeft, rectTop, rectRight, rectBottom) {
+            return gx1 < rectRight && gx2 > rectLeft && gy1 < rectBottom && gy2 > rectTop;
+          }
+
+          for (var i = 0; i < pipes.length; i++) {
+            var pipe = pipes[i];
+            var pipeLeft  = pipe.x - CAP_OVERHANG;
+            var pipeRight = pipe.x + PIPE_WIDTH + CAP_OVERHANG;
+
+            // Top pipe rect: from y=0 down to pipe.gapTop
+            if (overlaps(gx1, gy1, gx2, gy2, pipeLeft, 0, pipeRight, pipe.gapTop)) {
+              return true;
+            }
+
+            // Bottom pipe rect: from pipe.gapBottom down to canvas bottom
+            if (overlaps(gx1, gy1, gx2, gy2, pipeLeft, pipe.gapBottom, pipeRight, canvas.height)) {
+              return true;
+            }
+          }
+
+          return false;
+        },
+      };
+
+      // --- ScoreManager ---
+
+      var ScoreManager = {
+        score:     0,
+        highScore: 0,
+
+        checkCrossings: function (ghosty, pipes) {
+          for (var i = 0; i < pipes.length; i++) {
+            var pipe = pipes[i];
+            if (!pipe.scored && ghosty.cx >= pipe.x + PIPE_WIDTH) {
+              pipe.scored = true;
+              this.score++;
+            }
+          }
+        },
+
+        updateHighScore: function () {
+          if (this.score > this.highScore) {
+            this.highScore = this.score;
+            try {
+              localStorage.setItem("flappyKiroHighScore", this.highScore);
+            } catch (e) {}
+          }
+        },
+
+        loadHighScore: function () {
+          try {
+            var stored = localStorage.getItem("flappyKiroHighScore");
+            this.highScore = stored !== null ? parseInt(stored, 10) || 0 : 0;
+          } catch (e) {
+            this.highScore = 0;
+          }
+        },
+      };
+
+      ScoreManager.loadHighScore();
+
+      // --- Shared mutable references (set once assets resolve) ---
+      // StateManager, GameLoop, and Renderer all close over these; they are
+      // populated inside loadAssets().then() before the first frame fires.
+
+      var ghosty = null;
+      var assets = null;
+
+      // --- StateManager ---
+
+      var frozen = false;
+
+      var StateManager = {
+        state: STATE.IDLE,
+
+        transition: function (newState) {
+          // * → IDLE
+          if (newState === STATE.IDLE) {
+            ScoreManager.score = 0;
+            PipeManager.reset();
+            ghosty.x  = canvas.width  * 0.25 - ghosty.w / 2;
+            ghosty.y  = canvas.height * 0.5  - ghosty.h / 2;
+            ghosty.vy = 0;
+            frozen = false;
+          }
+
+          // IDLE → PLAYING
+          if (this.state === STATE.IDLE && newState === STATE.PLAYING) {
+            PhysicsEngine.flap(ghosty);
+          }
+
+          // PLAYING → DEAD
+          if (this.state === STATE.PLAYING && newState === STATE.DEAD) {
+            frozen = true;
+            ScoreManager.updateHighScore();
+            AudioManager.play(assets.gameOverSound);
+          }
+
+          this.state = newState;
+        },
+      };
+
+      // --- Renderer ---
+
+      var Renderer = (function () {
+        // Cloud definitions: positions as fractions of canvas dimensions
+        var CLOUDS = [
+          { fx: 0.15, fy: 0.10 },
+          { fx: 0.50, fy: 0.07 },
+          { fx: 0.80, fy: 0.12 },
+        ];
+
+        function drawCloud(ctx, cx, cy) {
+          ctx.fillStyle = "#ffffff";
+          // Each cloud is 4 overlapping circles
+          var r = 18;
+          ctx.beginPath(); ctx.arc(cx,        cy,      r,       0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(cx + 22,   cy,      r * 0.8, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(cx - 22,   cy,      r * 0.8, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(cx + 10,   cy - 14, r * 0.7, 0, Math.PI * 2); ctx.fill();
+        }
+
+        return {
+          draw: function (state, ghosty, pipes, scoreManager, assets, canvas, timestamp) {
+            var ctx = canvas.getContext("2d");
+
+            // --- Layer 1: Background ---
+            ctx.fillStyle = "#87CEEB";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            for (var c = 0; c < CLOUDS.length; c++) {
+              drawCloud(ctx, CLOUDS[c].fx * canvas.width, CLOUDS[c].fy * canvas.height);
+            }
+
+            // --- Layer 2: Pipes ---
+            ctx.fillStyle = "#4CAF50";
+            for (var i = 0; i < pipes.length; i++) {
+              var pipe = pipes[i];
+
+              // Top pipe body
+              ctx.fillRect(pipe.x, 0, PIPE_WIDTH, pipe.gapTop);
+              // Top pipe cap (at open/bottom end of top pipe)
+              ctx.fillRect(pipe.x - CAP_OVERHANG, pipe.gapTop - CAP_HEIGHT, PIPE_WIDTH + CAP_OVERHANG * 2, CAP_HEIGHT);
+
+              // Bottom pipe body
+              ctx.fillRect(pipe.x, pipe.gapBottom, PIPE_WIDTH, canvas.height - pipe.gapBottom);
+              // Bottom pipe cap (at open/top end of bottom pipe)
+              ctx.fillRect(pipe.x - CAP_OVERHANG, pipe.gapBottom, PIPE_WIDTH + CAP_OVERHANG * 2, CAP_HEIGHT);
+            }
+
+            // --- Layer 3: Ghosty ---
+            var drawY = ghosty.y;
+            if (state === STATE.IDLE) {
+              drawY += Math.sin(timestamp / 500) * 10;
+            }
+            ctx.drawImage(assets.ghostImage, ghosty.x, drawY, ghosty.w, ghosty.h);
+
+            // --- Layer 4: Score Bar ---
+            var barY = canvas.height - SCORE_BAR_HEIGHT;
+            ctx.fillStyle = "#333333";
+            ctx.fillRect(0, barY, canvas.width, SCORE_BAR_HEIGHT);
+
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "16px monospace";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(
+              "Score: " + scoreManager.score + " | High: " + scoreManager.highScore,
+              canvas.width / 2,
+              barY + SCORE_BAR_HEIGHT / 2
+            );
+
+            // --- Layer 5: Overlays ---
+            if (state === STATE.IDLE) {
+              ctx.fillStyle = "#ffffff";
+              ctx.font = "bold 20px monospace";
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+              ctx.fillText("Click or press Space to start", canvas.width / 2, canvas.height / 2);
+            } else if (state === STATE.DEAD) {
+              // Semi-transparent overlay
+              ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+              ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+              // "Game Over" heading
+              ctx.fillStyle = "#ffffff";
+              ctx.font = "bold 48px monospace";
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+              ctx.fillText("Game Over", canvas.width / 2, canvas.height / 2 - 30);
+
+              // Score below heading
+              ctx.font = "24px monospace";
+              ctx.fillText("Score: " + scoreManager.score, canvas.width / 2, canvas.height / 2 + 20);
+            }
+          },
+        };
+      })();
+
+      // --- Input Handling ---
+
+      function handleInput() {
+        if (StateManager.state === STATE.IDLE) {
+          StateManager.transition(STATE.PLAYING);
+        } else if (StateManager.state === STATE.PLAYING) {
+          PhysicsEngine.flap(ghosty);
+          AudioManager.play(assets.jumpSound);
+        } else if (StateManager.state === STATE.DEAD) {
+          StateManager.transition(STATE.IDLE);
+        }
+        // All other states: no-op (Requirement 3.4)
+      }
+
+      window.addEventListener("keydown", function (event) {
+        if (event.code === "Space" || event.key === " ") {
+          handleInput();
+        }
+      });
+
+      canvas.addEventListener("click", function () {
+        handleInput();
+      });
+
+      canvas.addEventListener("touchstart", function (event) {
+        event.preventDefault(); // prevent double-firing with the click event
+        handleInput();
+      }, { passive: false });
+
+      // --- GameLoop ---
+
+      function loop(timestamp) {
+        if (StateManager.state === STATE.PLAYING && !frozen) {
+          PhysicsEngine.update(ghosty);
+          PipeManager.update(canvas);
+          if (CollisionDetector.check(ghosty, PipeManager.pipes, canvas)) {
+            StateManager.transition(STATE.DEAD);
+          }
+          ScoreManager.checkCrossings(ghosty, PipeManager.pipes);
+        }
+        Renderer.draw(StateManager.state, ghosty, PipeManager.pipes, ScoreManager, assets, canvas, timestamp);
+        requestAnimationFrame(loop);
+      }
+
+      // --- Bootstrap ---
+
+      loadAssets().then(function (loadedAssets) {
+        assets = loadedAssets;
+
+        var imgW = (assets.ghostImage.naturalWidth  || assets.ghostImage.width  || 32);
+        var imgH = (assets.ghostImage.naturalHeight || assets.ghostImage.height || 32);
+
+        ghosty = {
+          w:  imgW,
+          h:  imgH,
+          x:  canvas.width  * 0.25 - imgW / 2,
+          y:  canvas.height * 0.5  - imgH / 2,
+          vy: 0,
+          get cx() { return this.x + this.w / 2; },
+          get cy() { return this.y + this.h / 2; },
+        };
+
+        requestAnimationFrame(loop);
+      });
+
+    })();
+  </script>
+</body>
+</html>
